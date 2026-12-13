@@ -40,4 +40,4 @@ Mobile progress is separate from the extension. The page counts up to 33 form su
 
 ---
 
-[MIT License](LICENSE) · [Testing checklist](TESTING.md)
+[MIT License](LICENSE)
