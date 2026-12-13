@@ -1,0 +1,29 @@
+{
+  "manifest_version": 3,
+  "name": "Bing Auto Search",
+  "version": "1.2.0",
+  "default_locale": "en",
+  "description": "__MSG_description__",
+  "permissions": ["storage", "tabs", "alarms", "scripting"],
+  "action": {
+    "default_popup": "popup.html",
+    "default_icon": {
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["*://www.bing.com/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "icons": {
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}

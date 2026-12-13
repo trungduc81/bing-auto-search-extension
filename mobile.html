@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bing Auto Search - Mobile</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+    
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    
+    body {
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(145deg, #0f0f1a, #1a1a2e, #16213e);
+      color: #e2e8f0;
+      min-height: 100vh;
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .container {
+      max-width: 400px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .header {
+      text-align: center;
+      padding: 20px 0 10px;
+    }
+
+    .header h1 {
+      font-size: 22px;
+      font-weight: 700;
+      background: linear-gradient(135deg, #818cf8, #c084fc);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .header p {
+      font-size: 12px;
+      color: #64748b;
+      margin-top: 4px;
+    }
+
+    .card {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 14px;
+      padding: 16px;
+    }
+
+    .status {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .dot {
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      background: #22c55e;
+      box-shadow: 0 0 8px rgba(34,197,94,0.5);
+    }
+
+    .dot.running {
+      background: #f59e0b;
+      box-shadow: 0 0 8px rgba(245,158,11,0.5);
+      animation: pulse 1.5s infinite;
+    }
+
+    @keyframes pulse {
+      0%,100% { opacity:1; transform:scale(1); }
+      50% { opacity:0.6; transform:scale(0.8); }
+    }
+
+    .progress-bar-bg {
+      height: 6px;
+      background: rgba(255,255,255,0.08);
+      border-radius: 3px;
+      margin: 12px 0 8px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #6366f1, #a855f7);
+      border-radius: 3px;
+      transition: width 0.4s;
+    }
+
+    .progress-info {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: #94a3b8;
+    }
+
+    .current-query {
+      font-size: 11px;
+      color: #64748b;
+      font-style: italic;
+      margin-top: 6px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .setting {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0;
+    }
+
+    .setting:not(:last-child) {
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+
+    .setting label {
+      font-size: 13px;
+      color: #cbd5e1;
+    }
+
+    .setting input[type=number] {
+      width: 60px;
+      height: 32px;
+      text-align: center;
+      border-radius: 8px;
+      border: 1px solid rgba(255,255,255,0.1);
+      background: rgba(255,255,255,0.06);
+      color: #e2e8f0;
+      font-size: 14px;
+      font-weight: 600;
+      font-family: 'Inter', sans-serif;
+    }
+
+    .setting input[type=range] {
+      width: 100px;
+      accent-color: #8b5cf6;
+    }
+
+    .range-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .range-val {
+      font-size: 12px;
+      font-weight: 600;
+      color: #a78bfa;
+      min-width: 24px;
+      text-align: right;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 14px;
+      border-radius: 12px;
+      border: none;
+      font-size: 15px;
+      font-weight: 600;
+      font-family: 'Inter', sans-serif;
+      cursor: pointer;
+      transition: all 0.25s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-start {
+      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      color: white;
+      box-shadow: 0 4px 15px rgba(99,102,241,0.3);
+    }
+
+    .btn-start:active { transform: scale(0.97); }
+
+    .btn-stop {
+      background: linear-gradient(135deg, #ef4444, #dc2626);
+      color: white;
+      box-shadow: 0 4px 15px rgba(239,68,68,0.3);
+    }
+
+    .log-toggle {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      font-size: 13px;
+      color: #94a3b8;
+      padding: 4px 0;
+    }
+
+    .log-list {
+      max-height: 200px;
+      overflow-y: auto;
+      margin-top: 8px;
+    }
+
+    .log-entry {
+      font-size: 11px;
+      color: #64748b;
+      padding: 2px 0;
+      line-height: 1.5;
+    }
+
+    .log-entry.success { color: #4ade80; }
+    .log-entry.error { color: #f87171; }
+    .log-entry.info { color: #60a5fa; }
+
+    .hidden { display: none !important; }
+
+    .search-frame {
+      position: fixed;
+      top: -9999px;
+      left: -9999px;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>⚡ Bing Auto Search</h1>
+      <p data-en="Open this mobile page in Edge">Phiên bản Mobile — Mở bằng Edge để dùng</p>
+    </div>
+
+    <div class="card">
+      <div class="status">
+        <div class="dot" id="dot"></div>
+        <span id="statusText" data-en="Ready">Sẵn sàng</span>
+      </div>
+      <div id="progressArea" class="hidden">
+        <div class="progress-bar-bg"><div class="progress-bar-fill" id="progressFill"></div></div>
+        <div class="progress-info">
+          <span id="progressLabel" data-en="Searching...">Đang tìm kiếm...</span>
+          <span id="progressCount">0/0</span>
+        </div>
+        <div class="current-query" id="currentQuery"></div>
+      </div>
+    </div>
+
+    <div class="card" id="settingsCard">
+      <div class="setting">
+        <label data-en="Search count">Số lần search</label>
+        <input type="number" id="totalSearches" value="20" min="1" max="100">
+      </div>
+      <div class="setting">
+        <label data-en="Delay between searches (s)">Nghỉ giữa các lần (s)</label>
+        <div class="range-group">
+          <input type="range" id="delayRange" min="5" max="30" value="15">
+          <span class="range-val" id="delayVal">15</span>
+        </div>
+      </div>
+    </div>
+
+    <button class="btn btn-start" id="btnStart" data-en="▶ Start" onclick="startSearch()">▶ Bắt đầu</button>
+    <button class="btn btn-stop hidden" id="btnStop" data-en="■ Stop" onclick="stopSearch()">■ Dừng lại</button>
+
+    <div class="card">
+      <div class="log-toggle" onclick="toggleLog()">
+        <span data-en="📋 Activity log">📋 Nhật ký</span>
+        <span id="logArrow">▼</span>
+      </div>
+      <div class="log-list hidden" id="logList"></div>
+    </div>
+  </div>
+
+<script>
+const vietnamese = navigator.language.split('-')[0] === 'vi';
+const t = (vi, en) => vietnamese ? vi : en;
+document.documentElement.lang = t('vi', 'en');
+if (!vietnamese) {
+  document.querySelectorAll('[data-en]').forEach(element => {
+    element.textContent = element.dataset.en;
+  });
+}
+const dateTime = new Intl.DateTimeFormat(navigator.language, {
+  year: 'numeric', month: '2-digit', day: '2-digit',
+  hour: '2-digit', minute: '2-digit', second: '2-digit'
+});
+
+const TOPICS = [
+  "best programming languages to learn","how to improve productivity at work",
+  "healthy breakfast recipes easy","latest technology trends",
+  "how to learn machine learning","best movies to watch this year",
+  "climate change solutions","tips for better sleep",
+  "javascript tutorial for beginners","best laptop for students",
+  "how to save money effectively","world history interesting facts",
+  "travel destinations in Asia","how to start a small business",
+  "artificial intelligence applications","best books to read",
+  "home workout exercises","photography tips for beginners",
+  "electric vehicles comparison","online learning platforms",
+  "mental health awareness tips","best coffee brewing methods",
+  "space exploration discoveries","sustainable living ideas",
+  "data science career path","cooking tips and tricks",
+  "digital marketing strategies","meditation benefits research",
+  "renewable energy sources","smartphone comparison review",
+  "cybersecurity best practices","remote work productivity tips",
+  "healthy snack ideas","web development frameworks",
+  "personal finance management","indoor gardening for beginners",
+  "cloud computing services","yoga poses for flexibility",
+  "vintage car restoration","creative writing prompts",
+  "blockchain technology explained","nutrition myths debunked",
+  "best hiking trails near me","time management techniques",
+  "mobile app development guide","pet care essential tips",
+  "interior design trends","music production software",
+  "environmental conservation","stock market investing basics",
+  "diy home improvement projects","science experiments at home",
+  "language learning techniques","best video games this year",
+  "natural remedies for headaches","podcast recommendations",
+  "graphic design principles","fitness nutrition guide",
+  "robotics engineering basics","virtual reality applications"
+];
+
+const VARIATIONS = ['', ' 2024', ' 2025', ' tips', ' guide', ' review', ' how to', ' best'];
+
+let isRunning = false;
+let shouldStop = false;
+let currentTimeout = null;
+
+const dot = document.getElementById('dot');
+const statusText = document.getElementById('statusText');
+const progressArea = document.getElementById('progressArea');
+const progressFill = document.getElementById('progressFill');
+const progressLabel = document.getElementById('progressLabel');
+const progressCount = document.getElementById('progressCount');
+const currentQuery = document.getElementById('currentQuery');
+const settingsCard = document.getElementById('settingsCard');
+const btnStart = document.getElementById('btnStart');
+const btnStop = document.getElementById('btnStop');
+const logList = document.getElementById('logList');
+const delayRange = document.getElementById('delayRange');
+const delayVal = document.getElementById('delayVal');
+
+delayRange.addEventListener('input', () => { delayVal.textContent = delayRange.value; });
+
+function getRandomQuery() {
+  const topic = TOPICS[Math.floor(Math.random() * TOPICS.length)];
+  const variation = VARIATIONS[Math.floor(Math.random() * VARIATIONS.length)];
+  return topic + variation;
+}
+
+function addLog(msg, type = '') {
+  const entry = document.createElement('div');
+  entry.className = `log-entry ${type}`;
+  const time = dateTime.format(Date.now());
+  entry.textContent = `[${time}] ${msg}`;
+  logList.prepend(entry);
+  while (logList.children.length > 50) logList.lastChild.remove();
+}
+
+function toggleLog() {
+  logList.classList.toggle('hidden');
+  document.getElementById('logArrow').textContent = logList.classList.contains('hidden') ? '▼' : '▲';
+}
+
+function sleep(ms) {
+  return new Promise(resolve => {
+    currentTimeout = setTimeout(resolve, ms);
+  });
+}
+
+function randomInt(min, max) {
+  return Math.floor(Math.random() * (max - min)) + min;
+}
+
+async function startSearch() {
+  if (isRunning) return;
+  isRunning = true;
+  shouldStop = false;
+
+  const total = parseInt(document.getElementById('totalSearches').value) || 20;
+  const delayBase = parseInt(delayRange.value) || 15;
+
+  btnStart.classList.add('hidden');
+  btnStop.classList.remove('hidden');
+  settingsCard.classList.add('hidden');
+  progressArea.classList.remove('hidden');
+  dot.className = 'dot running';
+  logList.innerHTML = '';
+
+  addLog(t(`Bắt đầu ${total} lượt search`, `Starting a run of ${total}`), 'info');
+
+  for (let i = 0; i < total; i++) {
+    if (shouldStop) {
+      addLog(t('Đã dừng theo yêu cầu', 'Stopped on request'), 'error');
+      break;
+    }
+
+    const query = getRandomQuery();
+    const searchUrl = `https://www.bing.com/search?q=${encodeURIComponent(query)}&form=QBLH`;
+
+    const pct = ((i + 1) / total) * 100;
+    progressFill.style.width = pct + '%';
+    progressCount.textContent = `${i + 1}/${total}`;
+    progressLabel.textContent = `${t('Đang tìm kiếm', 'Searching')} ${i + 1}/${total}...`;
+    currentQuery.textContent = `"${query}"`;
+    statusText.textContent = `${t('Đang tìm kiếm', 'Searching')} ${i + 1}/${total}`;
+
+    addLog(`[${i + 1}/${total}] "${query}"`, 'success');
+
+    let searchWindow = null;
+    try {
+      searchWindow = window.open(searchUrl, '_blank');
+    } catch (e) {}
+
+    if (!searchWindow) {
+      addLog(t('Popup bị chặn, dùng iframe thay thế', 'Pop-up blocked. Using an iframe.'), 'info');
+      const iframe = document.createElement('iframe');
+      iframe.className = 'search-frame';
+      iframe.src = searchUrl;
+      document.body.appendChild(iframe);
+
+      await sleep(randomInt(3000, 5000));
+
+      iframe.remove();
+    } else {
+      await sleep(randomInt(3000, 5000));
+      try { searchWindow.close(); } catch (e) {}
+    }
+
+    if (i < total - 1 && !shouldStop) {
+      const minD = Math.max(5, delayBase - 5) * 1000;
+      const maxD = (delayBase + 5) * 1000;
+      const actualDelay = randomInt(minD, maxD);
+      
+      progressLabel.textContent = `${t('Nghỉ', 'Waiting')} ${(actualDelay / 1000).toFixed(0)}s...`;
+      statusText.textContent = progressLabel.textContent;
+      
+      await sleep(actualDelay);
+    }
+  }
+
+  isRunning = false;
+  dot.className = 'dot';
+  statusText.textContent = shouldStop ? t('Đã dừng', 'Stopped') : t(`Hoàn thành ${total} lượt! ✅`, `Completed ${total} ✅`);
+  progressLabel.textContent = shouldStop ? t('Đã dừng', 'Stopped') : t('Hoàn thành ✅', 'Completed ✅');
+  if (!shouldStop) progressFill.style.width = '100%';
+  btnStart.classList.remove('hidden');
+  btnStop.classList.add('hidden');
+  settingsCard.classList.remove('hidden');
+  currentQuery.textContent = '';
+
+  if (!shouldStop) addLog(t(`Hoàn thành ${total} lượt search! 🎉`, `Completed ${total} 🎉`), 'success');
+}
+
+function stopSearch() {
+  shouldStop = true;
+  if (currentTimeout) clearTimeout(currentTimeout);
+  isRunning = false;
+  dot.className = 'dot';
+  statusText.textContent = t('Đã dừng', 'Stopped');
+  progressLabel.textContent = t('Đã dừng', 'Stopped');
+  btnStart.classList.remove('hidden');
+  btnStop.classList.add('hidden');
+  settingsCard.classList.remove('hidden');
+  addLog(t('Đang dừng...', 'Stopping...'), 'error');
+}
+</script>
+</body>
+</html>

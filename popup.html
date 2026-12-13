@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="logo">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+          <circle cx="12" cy="12" r="10" stroke="url(#grad)" stroke-width="2" fill="none"/>
+          <path d="M8 12l3 3 5-6" stroke="url(#grad)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <defs><linearGradient id="grad" x1="0" y1="0" x2="24" y2="24"><stop stop-color="#6366f1"/><stop offset="1" stop-color="#a855f7"/></linearGradient></defs>
+        </svg>
+        <h1>Bing Auto Search</h1>
+      </div>
+      <span class="version">v1.2</span>
+    </div>
+
+    <div class="status-card" id="statusCard">
+      <div class="status-indicator" id="statusDot"></div>
+      <span id="statusText" data-i18n="ready"></span>
+    </div>
+
+    <div class="progress-section" id="progressSection" style="display:none;">
+      <div class="progress-info">
+        <span id="progressLabel"></span>
+        <span id="progressCount">0/0</span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+      <div class="current-query" id="currentQuery"></div>
+    </div>
+
+    <label class="setting-label auto-start">
+      <span data-i18n="autoStart"></span>
+      <input type="checkbox" id="autoStart" role="switch" checked>
+    </label>
+    <div class="settings" id="settingsPanel">
+      <label class="setting-label">
+        <span data-i18n="target"></span>
+        <div class="input-group">
+          <button class="btn-adjust" id="btnMinus">−</button>
+          <input type="number" id="searchCount" value="33" min="1" max="100">
+          <button class="btn-adjust" id="btnPlus">+</button>
+        </div>
+      </label>
+      <label class="setting-label">
+        <span data-i18n="typingSpeed"></span>
+        <div class="input-group">
+          <input type="range" id="typingSpeed" min="30" max="300" value="120" class="slider">
+          <span id="typingSpeedVal" class="slider-val">120</span>
+        </div>
+      </label>
+      <label class="setting-label">
+        <span data-i18n="delay"></span>
+        <div class="input-group">
+          <input type="range" id="delayBetween" min="5" max="30" value="15" class="slider">
+          <span id="delayBetweenVal" class="slider-val">15</span>
+        </div>
+      </label>
+    </div>
+
+    <div class="actions">
+      <button class="btn btn-primary" id="btnStart">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="5,3 19,12 5,21"/></svg>
+        <span id="startLabel" data-i18n="start"></span>
+      </button>
+      <button class="btn btn-danger" id="btnStop" style="display:none;">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="4" width="16" height="16" rx="2"/></svg>
+        <span data-i18n="stop"></span>
+      </button>
+    </div>
+
+    <div class="log-section">
+      <div class="log-header" id="logToggle">
+        <span>📋 <span data-i18n="log"></span></span>
+        <time id="clock"></time>
+        <span class="log-arrow" id="logArrow">▼</span>
+      </div>
+      <div class="log-content" id="logContent" style="display:none;">
+        <div id="logMessages"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
