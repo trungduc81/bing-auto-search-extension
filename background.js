@@ -139,7 +139,7 @@ async function resolveStartConditions(source, day) {
   return {
     day, totalSearches: DAILY_TARGET, finished, isRunning: true,
     usedQueries: previous?.usedQueries ?? [],
-    remainingTopics: previous?.remainingTopics ?? [],
+    remainingTopics: (previous?.remainingTopics ?? []).filter(topic => SEARCH_TOPICS.includes(topic)),
     consecutiveFailures: previous?.error ? 0 : previous?.consecutiveFailures ?? 0
   };
 }

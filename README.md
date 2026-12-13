@@ -1,6 +1,6 @@
 # Bing Auto Search
 
-Bing Auto Search is a Manifest V3 extension for Microsoft Edge that automates daily Bing searches. It opens a background tab, types a query into Bing, submits the form, scrolls through the results, and closes the tab. You can keep working in your current tab.
+Bing Auto Search is a Manifest V3 extension for Microsoft Edge on desktop. It automates daily Bing searches by opening a background tab, typing a query into Bing, submitting the form, scrolling through the results, and closing the tab. You can keep working in your current tab.
 
 > **Microsoft Rewards**
 >
@@ -31,12 +31,6 @@ No build step is required. After updating the files, select **Reload** on the ex
 1. Open the extension and select **Start**. The automatic startup switch is on by default, but installation alone does not start a session. For manual runs only, turn the switch off before selecting **Start**.
 2. Open **Activity log** to see completed queries, retries, and errors.
 3. Select **Stop** to keep your progress and prevent automatic restarts for the rest of the day. Select **Resume** to continue. At **33/33**, the extension waits until the next local day.
-
-### Use the optional mobile page
-
-Serve `mobile.html` and `config.js` together over HTTPS. Open `mobile.html`, tap **Start**, and keep the tab visible. The page requests a screen wake lock when available.
-
-Mobile progress is separate from the extension. The page counts up to 33 form submissions per day. Bing may block results in the hidden frame, so a submission does not confirm that the results loaded.
 
 ---
 
