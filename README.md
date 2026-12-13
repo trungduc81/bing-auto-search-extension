@@ -1,29 +1,43 @@
 # Bing Auto Search
 
-Bing Auto Search is a Manifest V3 extension for Microsoft Edge and Google Chrome. It opens Bing searches in background tabs, scrolls the results, and closes each tab before moving on to the next query.
+Bing Auto Search is a Manifest V3 extension for Microsoft Edge and Google Chrome that automates daily Bing searches. It opens a background tab, types a query into Bing, submits the form, scrolls through the results, and closes the tab. You can keep working in your current tab.
 
-**Automatic startup is enabled by default.** Loading the extension can start a run immediately. The default daily target is 33 searches. To use manual control, click **Stop** and turn off automatic startup in the extension popup.
+> **Microsoft Rewards**
+>
+> This project was built with Microsoft Rewards users in mind. Under the [Microsoft Services Agreement](https://www.microsoft.com/en-us/servicesagreement), automated searches do not qualify for Rewards points. The extension tracks completed searches locally and cannot verify points.
 
-## Install from source
+## Features
 
-1. Download and extract the repository or clone it locally.
-2. Open `edge://extensions/` or `chrome://extensions/`.
+- **33 searches per day.** Progress carries over across browser sessions and resets at local midnight.
+- **Automatic startup.** Run at midnight if the browser is open, or when you first open it that day.
+- **Stop and resume.** Pause at any time and continue from the last completed search.
+- **Varied queries.** The extension shuffles English topics and remembers previous queries to avoid repeats when you resume.
+- **Automatic recovery.** Temporary failures get up to two retries. After three consecutive failed searches, the extension stops and records the reason.
+- **Local activity log.** Review all of today's sessions in English or Vietnamese. The clock and timestamps follow your browser's local settings.
+
+## How to use
+
+### Install the extension
+
+1. [Download the ZIP](https://github.com/trungduc81/bing-auto-search-extension/archive/refs/heads/main.zip) and extract it, or clone this repository.
+2. Open `edge://extensions/` in Edge or `chrome://extensions/` in Chrome.
 3. Enable **Developer mode** and select **Load unpacked**.
-4. Choose the directory containing `manifest.json`. Pin the extension to access its controls.
+4. Choose the folder containing `manifest.json`, then pin **Bing Auto Search** to your toolbar.
 
-After changing the source files, use **Reload** on the extension management page. No build step is required.
+No build step is required. After updating the files, select **Reload** on the extensions page.
 
-## Daily progress
+### Run a search session
 
-- Set a daily target between 1 and 100. The extension counts completed searches across sessions in the same browser profile.
-- **Stop** keeps your progress and prevents automatic restarts for the rest of the local day. **Resume** continues from the last completed search. Increase the target to run more searches after reaching it.
-- The clock and log use the browser's date and time format. A new local calendar day starts a fresh count when you next open a browser window. There is no fixed launch time.
-- The extension provides Vietnamese and English translations, with English as the fallback. Search topics are in English.
+1. Open the extension and select **Start**. The automatic startup switch is on by default, but installation alone does not start a session. For manual runs only, turn the switch off before selecting **Start**.
+2. Open **Activity log** to see completed queries, retries, and errors.
+3. Select **Stop** to keep your progress and prevent automatic restarts for the rest of the day. Select **Resume** to continue. At **33/33**, the extension waits until the next local day.
 
-## Data and limitations
+### Use the optional mobile page
 
-Settings, progress, and activity logs are stored locally in the browser profile. New log entries store Unix timestamps in milliseconds. Bing receives each query through a regular search URL. The interface requests the Inter font from Google Fonts.
+Serve `mobile.html` and `config.js` together over HTTPS. Open `mobile.html`, tap **Start**, and keep the tab visible. The page requests a screen wake lock when available.
 
-The extension opens result URLs directly, so the typing speed control currently has no effect. Progress tracks completed tab operations and does not verify search results or rewards.
+Mobile progress is separate from the extension. The page counts up to 33 form submissions per day. Bing may block results in the hidden frame, so a submission does not confirm that the results loaded.
 
-`mobile.html` is a standalone page with manual controls. It uses separate session data and may be affected by pop-up restrictions.
+---
+
+[MIT License](LICENSE) · [Testing checklist](TESTING.md)

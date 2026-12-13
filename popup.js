@@ -6,6 +6,7 @@ const dateTime = new Intl.DateTimeFormat(navigator.language, {
   hour: '2-digit', minute: '2-digit', second: '2-digit'
 });
 document.documentElement.lang = t('language');
+$('.version').textContent = 'v' + chrome.runtime.getManifest().version;
 document.querySelectorAll('[data-i18n]').forEach(element => {
   element.textContent = t(element.dataset.i18n);
 });
@@ -19,52 +20,14 @@ const progressFill = $('#progressFill');
 const progressCount = $('#progressCount');
 const progressLabel = $('#progressLabel');
 const currentQuery = $('#currentQuery');
-const settingsPanel = $('#settingsPanel');
 const autoStart = $('#autoStart');
-const searchCountInput = $('#searchCount');
-const typingSpeedSlider = $('#typingSpeed');
-const typingSpeedVal = $('#typingSpeedVal');
-const delaySlider = $('#delayBetween');
-const delayVal = $('#delayBetweenVal');
 const logToggle = $('#logToggle');
 const logContent = $('#logContent');
 const logArrow = $('#logArrow');
 const logMessages = $('#logMessages');
 
-function readConfig() {
-  return {
-    totalSearches: Math.min(100, Math.max(1, parseInt(searchCountInput.value) || 33)),
-    typingSpeed: Number(typingSpeedSlider.value),
-    delayBetween: Number(delaySlider.value),
-  };
-}
-
-function updateLabels() {
-  typingSpeedVal.textContent = typingSpeedSlider.value;
-  delayVal.textContent = delaySlider.value;
-}
-
-function saveConfig() {
-  updateLabels();
-  updateUI();
-  chrome.storage.local.set({ searchConfig: readConfig() });
-}
-
 autoStart.addEventListener('change', () => {
   chrome.storage.local.set({ autoStart: autoStart.checked });
-});
-settingsPanel.addEventListener('input', saveConfig);
-searchCountInput.addEventListener('change', () => {
-  searchCountInput.value = readConfig().totalSearches;
-});
-
-$('#btnPlus').addEventListener('click', () => {
-  searchCountInput.value = Math.min(100, parseInt(searchCountInput.value || 0) + 1);
-  saveConfig();
-});
-$('#btnMinus').addEventListener('click', () => {
-  searchCountInput.value = Math.max(1, parseInt(searchCountInput.value || 2) - 1);
-  saveConfig();
 });
 
 logToggle.addEventListener('click', () => {
@@ -75,6 +38,7 @@ logToggle.addEventListener('click', () => {
 
 let state = {};
 let logs = [];
+let firstStart = false;
 let today = new Date().toDateString();
 
 function updateClock() {
@@ -103,20 +67,20 @@ function renderLogs() {
 
 function updateUI() {
   const isToday = state.day === today;
-  const running = state.isRunning === true;
   const finished = isToday ? state.finished || 0 : 0;
-  const target = running ? state.totalSearches : readConfig().totalSearches;
+  const target = DAILY_TARGET;
   const reached = finished >= target;
+  const running = isToday && state.isRunning === true && !reached;
 
   btnStart.style.display = running ? 'none' : 'flex';
   btnStop.style.display = running ? 'flex' : 'none';
-  settingsPanel.style.display = running ? 'none' : 'flex';
   btnStart.disabled = reached;
-  $('#startLabel').textContent = t(reached ? 'reached' : finished ? 'resume' : 'start');
+  const resumable = isToday && (finished || state.error || state.paused);
+  $('#startLabel').textContent = t(reached ? 'reached' : resumable ? 'resume' : 'start');
   statusDot.className = 'status-indicator';
-  statusText.textContent = t('ready');
+  statusText.textContent = t(firstStart ? 'firstStart' : 'ready');
   progressSection.style.display = isToday ? 'block' : 'none';
-  progressCount.textContent = `${finished}/${target}`;
+  progressCount.textContent = `${Math.min(finished, target)}/${target}`;
   progressFill.style.width = `${Math.min(100, finished / target * 100)}%`;
   progressLabel.textContent = t('finished');
   currentQuery.textContent = '';
@@ -141,14 +105,9 @@ function updateUI() {
 updateClock();
 setInterval(updateClock, 1000);
 
-chrome.storage.local.get(['searchState', 'searchLogs', 'searchConfig', 'autoStart'], (data) => {
+chrome.storage.local.get(['searchState', 'searchLogs', 'autoStart'], (data) => {
   autoStart.checked = data.autoStart !== false;
-  if (data.searchConfig) {
-    searchCountInput.value = data.searchConfig.totalSearches;
-    typingSpeedSlider.value = data.searchConfig.typingSpeed;
-    delaySlider.value = data.searchConfig.delayBetween;
-    updateLabels();
-  }
+  firstStart = data.autoStart === undefined;
   state = data.searchState || {};
   logs = data.searchLogs || [];
   updateUI();
@@ -157,6 +116,11 @@ chrome.storage.local.get(['searchState', 'searchLogs', 'searchConfig', 'autoStar
 
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area !== 'local') return;
+  if (changes.autoStart) {
+    firstStart = changes.autoStart.newValue === undefined;
+    autoStart.checked = changes.autoStart.newValue !== false;
+    updateUI();
+  }
   if (changes.searchState) {
     state = changes.searchState.newValue || {};
     updateUI();
@@ -168,7 +132,7 @@ chrome.storage.onChanged.addListener((changes, area) => {
 });
 
 btnStart.addEventListener('click', () => {
-  chrome.runtime.sendMessage({ action: 'start', config: readConfig() });
+  chrome.runtime.sendMessage({ action: 'start' });
 });
 
 btnStop.addEventListener('click', () => {

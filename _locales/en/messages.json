@@ -1,11 +1,12 @@
 {
   "language": { "message": "en" },
-  "description": { "message": "Automatically search Bing the first time you open your browser each day." },
+  "description": { "message": "Start daily Bing searches at local midnight or when you open the browser." },
   "ready": { "message": "Ready" },
-  "autoStart": { "message": "Run on first browser launch each day" },
-  "target": { "message": "Daily target" },
-  "typingSpeed": { "message": "Typing speed (ms)" },
-  "delay": { "message": "Delay between searches (s)" },
+  "firstStart": { "message": "Select Start to activate automatic searches." },
+  "retryLog": { "message": "Retry $1/2 in 3–5 seconds. $2" },
+  "skipLog": { "message": "Skipped “$1”. $2" },
+  "failureLimit": { "message": "Stopped after three failed searches in a row. Select Resume to try again." },
+  "autoStart": { "message": "Auto-start at midnight or on first launch" },
   "start": { "message": "Start" },
   "stop": { "message": "Stop" },
   "log": { "message": "Activity log" },
@@ -28,5 +29,7 @@
   "pausedLog": { "message": "Paused at $1/$2" },
   "stoppedLog": { "message": "Stopped at $1/$2" },
   "errorLog": { "message": "Error: $1" },
-  "missingBox": { "message": "Could not find the Bing search box." }
+  "missingBox": { "message": "Could not find the Bing search box." },
+  "submitFailed": { "message": "Could not submit the Bing search form." },
+  "pageTimeout": { "message": "Timed out waiting for Bing to load." }
 }

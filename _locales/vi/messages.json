@@ -1,11 +1,12 @@
 {
   "language": { "message": "vi" },
-  "description": { "message": "Tự động tìm kiếm trên Bing khi mở trình duyệt lần đầu trong ngày." },
+  "description": { "message": "Tự động tìm kiếm trên Bing lúc 0h theo giờ địa phương hoặc khi mở trình duyệt lần đầu trong ngày." },
   "ready": { "message": "Sẵn sàng" },
-  "autoStart": { "message": "Tự chạy khi mở trình duyệt lần đầu trong ngày" },
-  "target": { "message": "Mục tiêu trong ngày" },
-  "typingSpeed": { "message": "Tốc độ gõ phím (ms)" },
-  "delay": { "message": "Nghỉ giữa các lần (s)" },
+  "firstStart": { "message": "Bấm Bắt đầu để kích hoạt tìm kiếm tự động." },
+  "retryLog": { "message": "Thử lại lần $1/2 sau 3–5 giây. $2" },
+  "skipLog": { "message": "Bỏ qua “$1”. $2" },
+  "failureLimit": { "message": "Đã dừng sau ba lượt lỗi liên tiếp. Bấm Tiếp tục để thử lại." },
+  "autoStart": { "message": "Tự chạy lúc 0h hoặc khi mở lần đầu trong ngày" },
   "start": { "message": "Bắt đầu" },
   "stop": { "message": "Dừng lại" },
   "log": { "message": "Nhật ký hoạt động" },
@@ -28,5 +29,7 @@
   "pausedLog": { "message": "Tạm dừng ở $1/$2 lượt" },
   "stoppedLog": { "message": "Đã dừng ở $1/$2 lượt" },
   "errorLog": { "message": "Lỗi: $1" },
-  "missingBox": { "message": "Không tìm thấy ô tìm kiếm trên Bing." }
+  "missingBox": { "message": "Không tìm thấy ô tìm kiếm trên Bing." },
+  "submitFailed": { "message": "Không gửi được biểu mẫu tìm kiếm Bing." },
+  "pageTimeout": { "message": "Đã hết thời gian chờ Bing tải trang." }
 }

@@ -15,7 +15,7 @@
         </svg>
         <h1>Bing Auto Search</h1>
       </div>
-      <span class="version">v1.2</span>
+      <span class="version"></span>
     </div>
 
     <div class="status-card" id="statusCard">
@@ -38,30 +38,6 @@
       <span data-i18n="autoStart"></span>
       <input type="checkbox" id="autoStart" role="switch" checked>
     </label>
-    <div class="settings" id="settingsPanel">
-      <label class="setting-label">
-        <span data-i18n="target"></span>
-        <div class="input-group">
-          <button class="btn-adjust" id="btnMinus">−</button>
-          <input type="number" id="searchCount" value="33" min="1" max="100">
-          <button class="btn-adjust" id="btnPlus">+</button>
-        </div>
-      </label>
-      <label class="setting-label">
-        <span data-i18n="typingSpeed"></span>
-        <div class="input-group">
-          <input type="range" id="typingSpeed" min="30" max="300" value="120" class="slider">
-          <span id="typingSpeedVal" class="slider-val">120</span>
-        </div>
-      </label>
-      <label class="setting-label">
-        <span data-i18n="delay"></span>
-        <div class="input-group">
-          <input type="range" id="delayBetween" min="5" max="30" value="15" class="slider">
-          <span id="delayBetweenVal" class="slider-val">15</span>
-        </div>
-      </label>
-    </div>
 
     <div class="actions">
       <button class="btn btn-primary" id="btnStart">
@@ -86,6 +62,7 @@
     </div>
   </div>
 
+  <script src="config.js"></script>
   <script src="popup.js"></script>
 </body>
 </html>

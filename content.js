@@ -1,25 +1,13 @@
 
-function simulateTyping(element, text, speedMs) {
-  return new Promise((resolve) => {
-    let i = 0;
-    function typeNext() {
-      if (i < text.length) {
-        const char = text[i];
-        
-        element.dispatchEvent(new KeyboardEvent('keydown', { key: char, bubbles: true }));
-        element.value += char;
-        element.dispatchEvent(new Event('input', { bubbles: true }));
-        element.dispatchEvent(new KeyboardEvent('keyup', { key: char, bubbles: true }));
-        
-        i++;
-        const delay = speedMs + Math.floor(Math.random() * speedMs * 0.8) - speedMs * 0.3;
-        setTimeout(typeNext, Math.max(20, delay));
-      } else {
-        resolve();
-      }
-    }
-    typeNext();
-  });
+async function simulateTyping(element, text) {
+  for (const char of text) {
+    if (!element.isConnected) throw new Error('missingBox');
+    element.dispatchEvent(new KeyboardEvent('keydown', { key: char, bubbles: true }));
+    element.setRangeText(char, element.value.length, element.value.length, 'end');
+    element.dispatchEvent(new InputEvent('input', { data: char, inputType: 'insertText', bubbles: true }));
+    element.dispatchEvent(new KeyboardEvent('keyup', { key: char, bubbles: true }));
+    await new Promise(resolve => setTimeout(resolve, randomInterval(60, 180)));
+  }
 }
 
 function randomScroll() {
@@ -37,10 +25,12 @@ function randomScroll() {
 
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   if (msg.action === 'search') {
-    performSearch(msg.query, msg.typingSpeed).then(() => {
+    prepareSearch(msg.query).then(form => {
       sendResponse({ ok: true });
-    }).catch((err) => {
-      sendResponse({ ok: false, error: err.message });
+      form.requestSubmit();
+    }, err => {
+      const code = err.message === 'missingBox' ? 'missingBox' : 'submitFailed';
+      sendResponse({ ok: false, code, error: chrome.i18n.getMessage(code) });
     });
     return true;
   } else if (msg.action === 'scroll') {
@@ -51,7 +41,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   }
 });
 
-async function performSearch(query, typingSpeed) {
+async function prepareSearch(query) {
   const selectors = ['#sb_form_q', 'input[name="q"]', '#searchbox_input'];
   let searchBox = null;
 
@@ -61,23 +51,18 @@ async function performSearch(query, typingSpeed) {
   }
 
   if (!searchBox) {
-    throw new Error(chrome.i18n.getMessage('missingBox'));
+    throw new Error('missingBox');
   }
 
   searchBox.focus();
   searchBox.value = '';
   searchBox.dispatchEvent(new Event('input', { bubbles: true }));
   
-  await new Promise(r => setTimeout(r, 300 + Math.random() * 500));
+  await simulateTyping(searchBox, query);
 
-  await simulateTyping(searchBox, query, typingSpeed);
-  
-  await new Promise(r => setTimeout(r, 500 + Math.random() * 1000));
-
-  const form = searchBox.closest('form');
-  if (form) {
-    form.submit();
-  } else {
-    searchBox.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', keyCode: 13, bubbles: true }));
+  const form = searchBox.form;
+  if (!form || searchBox.value !== query) {
+    throw new Error('submitFailed');
   }
+  return form;
 }
